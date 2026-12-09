@@ -1,0 +1,27 @@
+# Render blueprint for the NOXXO store.
+# Deploy: push this repo to GitHub, then in Render choose New → Blueprint and pick the repo.
+# The disk keeps orders (data/) and uploaded product photos (public/uploads/) across deploys.
+services:
+  - type: web
+    name: noxxo
+    runtime: node
+    plan: starter          # $7/month, always on. The free plan sleeps and cannot attach a disk.
+    region: frankfurt
+    branch: main
+    buildCommand: npm install --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 20.11.1
+      - key: NOXXO_DATA_DIR
+        value: /var/data
+      - key: NOXXO_UPLOAD_DIR
+        value: /var/data/uploads
+      - key: ADMIN_PASSWORD
+        sync: false        # set this yourself in the Render dashboard, never in the repo
+    disk:
+      name: noxxo-data
+      mountPath: /var/data
+      sizeGB: 1            # $0.25/GB/month. 1 GB holds tens of thousands of orders and photos.
