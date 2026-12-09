@@ -1,0 +1,20 @@
+# Render FREE preview for the NOXXO store. For looking at the store only, not for real customers.
+# Free plan: sleeps after 15 min idle (about 1 min to wake) and the disk is wiped on every restart,
+# sleep or redeploy, so orders and uploaded photos are lost. Placeholder products come back each time.
+# To use: rename this file to render.yaml (replace the paid one), or create the service by hand in the dashboard.
+services:
+  - type: web
+    name: noxxo-preview
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: main
+    buildCommand: npm install --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 20.11.1
+      - key: ADMIN_PASSWORD
+        sync: false        # you type it in the Render dashboard, never in the repo
